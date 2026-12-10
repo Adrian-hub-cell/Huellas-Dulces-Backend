@@ -1,9 +1,6 @@
 
 package com.huellasdulces.controller;
 
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import com.huellasdulces.config.SecurityConfig;
 import com.huellasdulces.dto.ProductResponse;
 import com.huellasdulces.repository.CustomerRepository;
@@ -39,8 +36,8 @@ class ProductControllerSecurityTest {
     @MockitoBean
     private CustomerRepository customerRepository;
 
-   @MockitoBean
-   private org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder;
+    @MockitoBean
+    private org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder;
 
     private ProductResponse createProductResponse() {
         return new ProductResponse(
@@ -71,13 +68,19 @@ class ProductControllerSecurityTest {
     }
 
     @Test
-    void unauthenticatedUserShouldNotConsultProducts()
+    void unauthenticatedUserShouldConsultProducts()
             throws Exception {
 
-        mockMvc.perform(get("/api/v1/products"))
-                .andExpect(status().isUnauthorized());
+        when(productService.getAllProducts())
+                .thenReturn(List.of(createProductResponse()));
 
-        verifyNoInteractions(productService);
+        mockMvc.perform(get("/api/v1/products"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name")
+                        .value("Croquetas para perro"));
+
+        verify(productService).getAllProducts();
     }
 
     @Test

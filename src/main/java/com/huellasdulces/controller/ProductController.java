@@ -1,3 +1,4 @@
+
 package com.huellasdulces.controller;
 
 import com.huellasdulces.dto.ProductRequest;
@@ -32,26 +33,22 @@ public class ProductController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public List<ProductResponse> getAllProducts() {
         return productService.getAllProducts();
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public List<ProductResponse> searchProducts(
             @RequestParam("q") String query) {
         return productService.searchProducts(query);
     }
 
     @GetMapping("/categories")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public List<String> getProductCategories() {
         return productService.getProductCategories();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public ProductResponse getProductById(@PathVariable Long id) {
         return productService.getProductById(id);
     }

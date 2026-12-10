@@ -1,3 +1,4 @@
+
 package com.huellasdulces.config;
 
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ public class SecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService(
+            @Value("${ADMIN_USERNAME:HuellasAdmin}") String adminUsername,
             @Value("${ADMIN_PASSWORD:}") String adminPassword,
             @Value("${USER_PASSWORD:}") String userPassword,
             PasswordEncoder encoder,
@@ -49,9 +51,14 @@ public class SecurityConfig {
 
         List<UserDetails> defaultUsers = new ArrayList<>();
 
+        String effectiveAdminUsername =
+                adminUsername == null || adminUsername.isBlank()
+                        ? "HuellasAdmin"
+                        : adminUsername.trim();
+
         if (adminPassword != null && !adminPassword.isBlank()) {
             defaultUsers.add(
-                    User.withUsername("admin")
+                    User.withUsername(effectiveAdminUsername)
                             .password(encoder.encode(adminPassword))
                             .roles("ADMIN")
                             .build()
@@ -163,7 +170,7 @@ public class SecurityConfig {
                 .requestMatchers("/ws").permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/api/v1/products/**")
-                    .hasAnyRole("USER", "ADMIN")
+                    .permitAll()
 
                 .requestMatchers("/api/v1/products/**")
                     .hasRole("ADMIN")
