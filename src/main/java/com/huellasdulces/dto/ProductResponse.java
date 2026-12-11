@@ -1,5 +1,7 @@
+
 package com.huellasdulces.dto;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 
 public record ProductResponse(
@@ -17,5 +19,5 @@ public record ProductResponse(
         Boolean available,
 
         Integer stock
-) {
+) implements Serializable {
 }
